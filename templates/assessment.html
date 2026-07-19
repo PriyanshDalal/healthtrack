@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Heart Health Assessment | HealthTrack</title>
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Assessment CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/assessment.css') }}">
+</head>
+
+
+<body>
+
+<!-- ========================================= -->
+<!-- NAVBAR -->
+<!-- ========================================= -->
+
+<nav class="assessment-nav">
+
+    <a href="{{ url_for('home') }}" class="logo">
+        <span class="logo-icon">+</span>
+        HealthTrack
+    </a>
+
+    <a href="{{ url_for('dashboard') }}" class="back-home">
+        ← My Dashboard
+    </a>
+
+</nav>
+
+
+<main class="assessment-page">
+
+
+    <!-- ========================================= -->
+    <!-- PAGE HEADING -->
+    <!-- ========================================= -->
+
+    <section class="assessment-heading">
+
+        <span class="page-label">
+            HEART HEALTH ASSESSMENT
+        </span>
+
+        <h1>
+            Understand your heart health indicators.
+        </h1>
+
+        <p>
+            Complete this assessment to receive an educational,
+            machine-learning-based risk estimate using your
+            health and clinical indicators.
+        </p>
+
+
+        <!-- Medical Report Information -->
+
+        <div class="report-info-box">
+
+            <strong>
+                Before you begin
+            </strong>
+
+            <p>
+                Some questions require information from medical reports,
+                such as an ECG or cardiac stress test. If you are unsure
+                about a clinical value, check your medical report rather
+                than guessing.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================= -->
+    <!-- PROGRESS -->
+    <!-- ========================================= -->
+
+    <section class="progress-wrapper">
+
+        <div class="progress-info">
+
+            <span id="stepText">
+                Step 1 of 3
+            </span>
+
+            <span id="progressPercent">
+                33% Complete
+            </span>
+
+        </div>
+
+
+        <div class="progress-bar">
+
+            <div
+                class="progress-fill"
+                id="progressFill">
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================= -->
+    <!-- ASSESSMENT CARD -->
+    <!-- ========================================= -->
+
+    <section class="assessment-card">
+
+
+        <form
+            id="healthForm"
+            action="{{ url_for('predict') }}"
+            method="POST">
+
+
+            <!-- ================================= -->
+            <!-- STEP 1 -->
+            <!-- ================================= -->
+
+            <div
+                class="form-step active"
+                data-step="1">
+
+
+                <div class="step-heading">
+
+                    <span>
+                        STEP 01
+                    </span>
+
+                    <h2>
+                        Basic Information
+                    </h2>
+
+                    <p>
+                        Start with some basic information about yourself.
+                    </p>
+
+                </div>
+
+
+                <div class="form-grid">
+
+
+                    <!-- Age -->
+
+                    <div class="form-group">
+
+                        <label for="age">
+                            Age
+                        </label>
+
+                        <input
+                            type="number"
+                            id="age"
+                            name="age"
+                            placeholder="e.g. 45"
+                            min="18"
+                            max="100"
+                            required>
+
+                        <small>
+                            Enter your age in completed years.
+                        </small>
+
+                    </div>
+
+
+                    <!-- Sex -->
+
+                    <div class="form-group">
+
+                        <label for="sex">
+                            Sex
+                        </label>
+
+                        <select
+                            id="sex"
+                            name="sex"
+                            required>
+
+                            <option value="">
+                                Select an option
+                            </option>
+
+                            <option value="1">
+                                Male
+                            </option>
+
+                            <option value="0">
+                                Female
+                            </option>
+
+                        </select>
+
+                        <small>
+                            This field follows the categories used by
+                            the machine learning dataset.
+                        </small>
+
+                    </div>
+
+
+                    <!-- Chest Pain Type -->
+
+                    <div class="form-group full-width">
+
+                        <label for="cp">
+                            Chest Pain Type
+                        </label>
+
+                        <select
+                            id="cp"
+                            name="cp"
+                            required>
+
+                            <option value="">
+                                Select the closest option
+                            </option>
+
+                            <option value="1">
+                                Typical Angina — chest discomfort usually triggered by physical activity
+                            </option>
+
+                            <option value="2">
+                                Atypical Angina — chest discomfort that does not follow the typical angina pattern
+                            </option>
+
+                            <option value="3">
+                                Non-anginal Pain — chest pain considered unrelated to angina
+                            </option>
+
+                            <option value="4">
+                                Asymptomatic — no chest pain symptoms
+                            </option>
+
+                        </select>
+
+                        <small>
+                            Choose based on a previous medical evaluation
+                            if available. These categories should not be
+                            treated as a self-diagnosis.
+                        </small>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+
+            <!-- ================================= -->
+            <!-- STEP 2 -->
+            <!-- ================================= -->
+
+            <div
+                class="form-step"
+                data-step="2">
+
+
+                <div class="step-heading">
+
+                    <span>
+                        STEP 02
+                    </span>
+
+                    <h2>
+                        Health Indicators
+                    </h2>
+
+                    <p>
+                        Enter your recent health measurements
+                        and test information.
+                    </p>
+
+                </div>
+
+
+                <div class="form-grid">
+
+
+                    <!-- Resting Blood Pressure -->
+
+                    <div class="form-group">
+
+                        <label for="trestbps">
+                            Resting Blood Pressure
+                        </label>
+
+                        <input
+                            type="number"
+                            id="trestbps"
+                            name="trestbps"
+                            placeholder="e.g. 120"
+                            min="70"
+                            max="250"
+                            required>
+
+                        <small>
+                            Enter your resting systolic blood pressure
+                            in mmHg, such as 120.
+                        </small>
+
+                    </div>
+
+
+                    <!-- Cholesterol -->
+
+                    <div class="form-group">
+
+                        <label for="chol">
+                            Serum Cholesterol
+                        </label>
+
+                        <input
+                            type="number"
+                            id="chol"
+                            name="chol"
+                            placeholder="e.g. 200"
+                            min="100"
+                            max="700"
+                            required>
+
+                        <small>
+                            Enter the cholesterol value from your
+                            blood test report in mg/dL.
+                        </small>
+
+                    </div>
+
+
+                    <!-- Fasting Blood Sugar -->
+
+                    <div class="form-group">
+
+                        <label for="fbs">
+                            Fasting Blood Sugar
+                        </label>
+
+                        <select
+                            id="fbs"
+                            name="fbs"
+                            required>
+
+                            <option value="">
+                                Select an option
+                            </option>
+
+                            <option value="0">
+                                120 mg/dL or below
+                            </option>
+
+                            <option value="1">
+                                Above 120 mg/dL
+                            </option>
+
+                        </select>
+
+                        <small>
+                            Use your fasting blood sugar result
+                            from a recent blood test if available.
+                        </small>
+
+                    </div>
+
+
+                    <!-- Resting ECG -->
+
+                    <div class="form-group">
+
+                        <label for="restecg">
+                            Resting ECG Result
+                        </label>
+
+                        <select
+                            id="restecg"
+                            name="restecg"
+                            required>
+
+                            <option value="">
+                                Select result from report
+                            </option>
+
+                            <option value="0">
+                                Normal
+                            </option>
+
+                            <option value="1">
+                                ST-T Wave Abnormality
+                            </option>
+
+                            <option value="2">
+                                Left Ventricular Hypertrophy
+                            </option>
+
+                        </select>
+
+                        <small>
+                            You can find this result on an ECG report.
+                            Select the category reported by your
+                            healthcare provider.
+                        </small>
+
+                    </div>
+
+
+                    <!-- Maximum Heart Rate -->
+
+                    <div class="form-group">
+
+                        <label for="thalach">
+                            Maximum Heart Rate Achieved
+                        </label>
+
+                        <input
+                            type="number"
+                            id="thalach"
+                            name="thalach"
+                            placeholder="e.g. 150"
+                            min="60"
+                            max="220"
+                            required>
+
+                        <small>
+                            Enter the maximum heart rate recorded
+                            during your relevant cardiac or exercise test.
+                        </small>
+
+                    </div>
+
+
+                    <!-- Exercise-Induced Angina -->
+
+                    <div class="form-group">
+
+                        <label for="exang">
+                            Exercise-Induced Angina
+                        </label>
+
+                        <select
+                            id="exang"
+                            name="exang"
+                            required>
+
+                            <option value="">
+                                Select an option
+                            </option>
+
+                            <option value="0">
+                                No
+                            </option>
+
+                            <option value="1">
+                                Yes
+                            </option>
+
+                        </select>
+
+                        <small>
+                            Select whether chest discomfort or angina
+                            was reported during exercise testing.
+                        </small>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+
+            <!-- ================================= -->
+            <!-- STEP 3 -->
+            <!-- ================================= -->
+
+            <div
+                class="form-step"
+                data-step="3">
+
+
+                <div class="step-heading">
+
+                    <span>
+                        STEP 03
+                    </span>
+
+                    <h2>
+                        Clinical Test Details
+                    </h2>
+
+                    <p>
+                        These values are generally obtained from
+                        cardiac tests or medical reports.
+                    </p>
+
+                </div>
+
+
+                <div class="clinical-warning">
+
+                    <strong>
+                        Clinical information required
+                    </strong>
+
+                    <p>
+                        The following fields are technical medical
+                        indicators used by the machine learning model.
+                        Please use values from your medical or cardiac
+                        test report rather than estimating them.
+                    </p>
+
+                </div>
+
+
+                <div class="form-grid">
+
+
+                    <!-- Oldpeak -->
+
+                    <div class="form-group">
+
+                        <label for="oldpeak">
+                            ST Depression During Exercise (Oldpeak)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="oldpeak"
+                            name="oldpeak"
+                            placeholder="e.g. 1.2"
+                            min="0"
+                            max="10"
+                            step="0.1"
+                            required>
+
+                        <small>
+                            This numerical value is usually obtained
+                            from an exercise ECG or cardiac stress test.
+                            Enter the value shown in your report.
+                        </small>
+
+                    </div>
+
+
+                    <!-- ST Slope -->
+
+                    <div class="form-group">
+
+                        <label for="slope">
+                            Peak Exercise ST Segment Slope
+                        </label>
+
+                        <select
+                            id="slope"
+                            name="slope"
+                            required>
+
+                            <option value="">
+                                Select result from report
+                            </option>
+
+                            <option value="1">
+                                Upsloping
+                            </option>
+
+                            <option value="2">
+                                Flat
+                            </option>
+
+                            <option value="3">
+                                Downsloping
+                            </option>
+
+                        </select>
+
+                        <small>
+                            This describes the slope of the ST segment
+                            during peak exercise and is generally
+                            available in a cardiac stress-test report.
+                        </small>
+
+                    </div>
+
+
+                    <!-- Major Vessels -->
+
+                    <div class="form-group">
+
+                        <label for="ca">
+                            Major Vessels Identified (0–3)
+                        </label>
+
+                        <select
+                            id="ca"
+                            name="ca"
+                            required>
+
+                            <option value="">
+                                Select value from report
+                            </option>
+
+                            <option value="0">
+                                0
+                            </option>
+
+                            <option value="1">
+                                1
+                            </option>
+
+                            <option value="2">
+                                2
+                            </option>
+
+                            <option value="3">
+                                3
+                            </option>
+
+                        </select>
+
+                        <small>
+                            This is a clinical test-derived value used
+                            by the prediction model. Enter the value
+                            from your medical report rather than
+                            estimating it.
+                        </small>
+
+                    </div>
+
+
+                    <!-- Thallium Stress Test -->
+
+                    <div class="form-group">
+
+                        <label for="thal">
+                            Thallium Stress Test Result
+                        </label>
+
+                        <select
+                            id="thal"
+                            name="thal"
+                            required>
+
+                            <option value="">
+                                Select result from report
+                            </option>
+
+                            <option value="3">
+                                Normal
+                            </option>
+
+                            <option value="6">
+                                Fixed Defect
+                            </option>
+
+                            <option value="7">
+                                Reversible Defect
+                            </option>
+
+                        </select>
+
+                        <small>
+                            Select the result recorded in your relevant
+                            cardiac test report. Do not guess this value
+                            if the test has not been performed.
+                        </small>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+
+            <!-- ================================= -->
+            <!-- FORM ACTIONS -->
+            <!-- ================================= -->
+
+            <div class="form-actions">
+
+
+                <button
+                    type="button"
+                    class="previous-btn"
+                    id="previousBtn">
+
+                    ← Previous
+
+                </button>
+
+
+                <button
+                    type="button"
+                    class="next-btn"
+                    id="nextBtn">
+
+                    Continue →
+
+                </button>
+
+
+                <button
+                    type="submit"
+                    class="analyze-btn"
+                    id="analyzeBtn">
+
+                    Analyze My Health →
+
+                </button>
+
+
+            </div>
+
+
+        </form>
+
+
+    </section>
+
+
+
+    <!-- ========================================= -->
+    <!-- DISCLAIMER -->
+    <!-- ========================================= -->
+
+    <section class="assessment-disclaimer">
+
+        <strong>
+            Educational use only
+        </strong>
+
+        <p>
+            HealthTrack uses a machine learning model to generate
+            an educational risk estimate based on the information
+            entered. The result is not a medical diagnosis and
+            should not replace advice, testing, or treatment from
+            a qualified healthcare professional.
+        </p>
+
+    </section>
+
+
+</main>
+
+
+<!-- Assessment JavaScript -->
+
+<script src="{{ url_for('static', filename='js/assessment.js') }}"></script>
+
+
+</body>
+
+</html>

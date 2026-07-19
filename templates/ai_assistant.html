@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AI Assistant | HealthTrack</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/ai_assistant.css') }}">
+
+</head>
+
+
+<body>
+
+
+<nav class="ai-nav">
+
+    <a href="{{ url_for('home') }}"
+       class="logo">
+
+        <span class="logo-icon">+</span>
+
+        HealthTrack
+
+    </a>
+
+
+    <div class="ai-nav-links">
+
+        <a href="{{ url_for('dashboard') }}">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('assessment') }}">
+            Assessment
+        </a>
+
+    </div>
+
+</nav>
+
+
+
+<main class="ai-page">
+
+
+    <section class="ai-heading">
+
+        <span>
+            HEALTHTRACK AI
+        </span>
+
+        <h1>
+            Your health-awareness assistant.
+        </h1>
+
+        <p>
+            Ask general questions about heart health,
+            health indicators and common medical terms.
+        </p>
+
+    </section>
+
+
+
+    <section class="ai-chat-card">
+
+
+        <div class="ai-intro">
+
+            <div class="ai-icon">
+                ✦
+            </div>
+
+            <div>
+
+                <strong>
+                    HealthTrack AI
+                </strong>
+
+                <p>
+                    Powered by Gemini
+                </p>
+
+            </div>
+
+        </div>
+
+
+
+        {% if user_question %}
+
+        <div class="message user-message">
+
+            <span>
+                YOU
+            </span>
+
+            <p>
+                {{ user_question }}
+            </p>
+
+        </div>
+
+        {% endif %}
+
+
+
+        {% if ai_response %}
+
+        <div class="message ai-message">
+
+            <span>
+                HEALTHTRACK AI
+            </span>
+
+            <p>
+                {{ ai_response }}
+            </p>
+
+        </div>
+
+        {% else %}
+
+        <div class="ai-placeholder">
+
+            <p>
+                Try asking:
+            </p>
+
+            <div class="suggestion-list">
+
+                <span>
+                    What does cholesterol mean?
+                </span>
+
+                <span>
+                    What is resting blood pressure?
+                </span>
+
+                <span>
+                    What does an ECG measure?
+                </span>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+
+
+        <form method="POST"
+              class="ai-form">
+
+            <textarea
+                name="question"
+                placeholder="Ask a health-awareness question..."
+                maxlength="1000"
+                required></textarea>
+
+            <button type="submit">
+
+                Ask HealthTrack AI →
+
+            </button>
+
+        </form>
+
+
+        <p class="ai-disclaimer">
+
+            HealthTrack AI provides general educational information
+            and does not provide medical diagnosis or treatment.
+
+        </p>
+
+
+    </section>
+
+
+</main>
+
+
+</body>
+
+</html>

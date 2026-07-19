@@ -1,0 +1,700 @@
+.result-nav {
+    max-width: 1200px;
+    margin: auto;
+    padding: 25px 30px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.new-assessment {
+    padding: 11px 18px;
+
+    border: 1px solid #dce5e2;
+    border-radius: 10px;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+
+.result-page {
+    max-width: 1100px;
+
+    margin: auto;
+
+    padding: 55px 25px 100px;
+}
+
+
+.result-heading {
+    text-align: center;
+
+    margin-bottom: 45px;
+}
+
+
+.result-heading > span,
+.card-label,
+.result-label {
+    color: #0e8f6e;
+
+    font-size: 10px;
+    font-weight: 800;
+
+    letter-spacing: 1.5px;
+}
+
+
+.result-heading h1 {
+    margin-top: 12px;
+
+    font-size: 42px;
+
+    letter-spacing: -2px;
+}
+
+
+.result-heading p {
+    margin-top: 12px;
+
+    color: #788681;
+
+    font-size: 13px;
+}
+
+
+.result-grid {
+    display: grid;
+
+    grid-template-columns: 1.5fr 0.8fr;
+
+    gap: 20px;
+}
+
+
+.main-result-card,
+.overview-card,
+.wellness-card {
+    background: white;
+
+    border: 1px solid #e3ebe8;
+
+    border-radius: 20px;
+
+    padding: 32px;
+
+    box-shadow:
+        0 18px 50px
+        rgba(18, 58, 48, 0.05);
+}
+
+
+.risk-display {
+    display: flex;
+
+    align-items: center;
+
+    gap: 30px;
+
+    margin-top: 30px;
+}
+
+
+.risk-circle {
+    width: 145px;
+    height: 145px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    border: 11px solid #0e8f6e;
+
+    display: flex;
+    flex-direction: column;
+
+    justify-content: center;
+    align-items: center;
+}
+
+
+.risk-circle strong {
+    font-size: 28px;
+}
+
+
+.risk-circle span {
+    margin-top: 4px;
+
+    color: #8a9792;
+
+    font-size: 9px;
+}
+
+
+.risk-information p {
+    color: #87938f;
+
+    font-size: 11px;
+}
+
+
+.risk-information h2 {
+    margin: 6px 0 10px;
+
+    font-size: 30px;
+
+    letter-spacing: -1px;
+}
+
+
+.risk-information > span {
+    color: #72807b;
+
+    font-size: 12px;
+
+    line-height: 1.7;
+}
+
+
+.disclaimer {
+    margin-top: 30px;
+
+    padding: 18px;
+
+    background: #f5f9f7;
+
+    border-radius: 12px;
+}
+
+
+.disclaimer strong {
+    font-size: 11px;
+}
+
+
+.disclaimer p {
+    margin-top: 7px;
+
+    color: #788681;
+
+    font-size: 10px;
+
+    line-height: 1.7;
+}
+
+
+.overview-card h3 {
+    margin: 8px 0 22px;
+
+    font-size: 19px;
+}
+
+
+.indicator {
+    display: flex;
+
+    justify-content: space-between;
+
+    padding: 15px 0;
+
+    border-bottom: 1px solid #edf1ef;
+}
+
+
+.indicator span {
+    color: #82908b;
+
+    font-size: 11px;
+}
+
+
+.indicator strong {
+    font-size: 11px;
+}
+
+
+.wellness-card {
+    margin-top: 20px;
+}
+
+
+.wellness-card h2 {
+    max-width: 550px;
+
+    margin-top: 10px;
+
+    font-size: 25px;
+
+    letter-spacing: -1px;
+}
+
+
+.wellness-grid {
+    display: grid;
+
+    grid-template-columns: repeat(3, 1fr);
+
+    gap: 15px;
+
+    margin-top: 30px;
+}
+
+
+.wellness-item {
+    padding: 20px;
+
+    background: #f7faf9;
+
+    border-radius: 14px;
+}
+
+
+.wellness-item > span {
+    color: #0e8f6e;
+
+    font-size: 10px;
+
+    font-weight: 800;
+}
+
+
+.wellness-item h3 {
+    margin-top: 12px;
+
+    font-size: 14px;
+}
+
+
+.wellness-item p {
+    margin-top: 8px;
+
+    color: #7b8984;
+
+    font-size: 10px;
+
+    line-height: 1.7;
+}
+
+
+.result-actions {
+    margin-top: 30px;
+
+    display: flex;
+
+    justify-content: center;
+
+    gap: 12px;
+}
+
+
+.retake-btn,
+.home-btn {
+    padding: 14px 22px;
+
+    border-radius: 11px;
+
+    font-size: 12px;
+
+    font-weight: 700;
+}
+
+
+.retake-btn {
+    background: #0e8f6e;
+
+    color: white;
+}
+
+
+.home-btn {
+    background: white;
+
+    border: 1px solid #dce5e2;
+}
+
+
+@media (max-width: 750px) {
+
+    .result-grid {
+        grid-template-columns: 1fr;
+    }
+
+
+    .risk-display {
+        flex-direction: column;
+
+        text-align: center;
+    }
+
+
+    .wellness-grid {
+        grid-template-columns: 1fr;
+    }
+
+
+    .result-heading h1 {
+        font-size: 32px;
+    }
+
+}
+
+/* Risk Factor Analysis */
+
+.risk-factor-section {
+    margin-top: 20px;
+    padding: 32px;
+
+    background: white;
+
+    border: 1px solid #e3ebe8;
+    border-radius: 20px;
+
+    box-shadow:
+        0 18px 50px
+        rgba(18, 58, 48, 0.05);
+}
+
+
+.risk-factor-heading h2 {
+    margin-top: 8px;
+
+    font-size: 25px;
+
+    letter-spacing: -1px;
+}
+
+
+.risk-factor-heading p {
+    margin-top: 8px;
+
+    color: #7b8984;
+
+    font-size: 11px;
+}
+
+
+.risk-factor-grid {
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 14px;
+
+    margin-top: 25px;
+}
+
+
+.factor-card {
+    padding: 20px;
+
+    background: #f8faf9;
+
+    border: 1px solid #edf1ef;
+    border-radius: 14px;
+}
+
+
+.factor-top {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+}
+
+
+.factor-top h3 {
+    font-size: 13px;
+}
+
+
+.factor-status {
+    padding: 6px 10px;
+
+    border-radius: 20px;
+
+    font-size: 9px;
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+
+.factor-status.good {
+    background: #e7f7f1;
+    color: #08795c;
+}
+
+
+.factor-status.improve {
+    background: #fff7df;
+    color: #9a6c00;
+}
+
+
+.factor-status.attention {
+    background: #fff0ed;
+    color: #b44b38;
+}
+
+
+.factor-card p {
+    margin-top: 12px;
+
+    color: #7a8883;
+
+    font-size: 10px;
+
+    line-height: 1.7;
+}
+
+
+@media (max-width: 650px) {
+
+    .risk-factor-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* ==================================================
+   HEALTHTRACK RESULT AI ASSISTANT
+================================================== */
+
+.result-ai-section {
+    margin-top: 24px;
+    background: #ffffff;
+    border: 1px solid #e2ebe7;
+    border-radius: 24px;
+    padding: 42px 38px;
+}
+
+.result-ai-header {
+    max-width: 720px;
+    margin-bottom: 30px;
+}
+
+.ai-badge {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: #0e8f6e;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.result-ai-header h2 {
+    margin: 0 0 10px;
+    color: #101c18;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -1px;
+}
+
+.result-ai-header p {
+    margin: 0;
+    color: #77857f;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.result-ai-card {
+    padding: 28px;
+    background: #f7faf9;
+    border: 1px solid #e4ece9;
+    border-radius: 18px;
+}
+
+.ai-card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.ai-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0e8f6e;
+    color: #ffffff;
+    border-radius: 12px;
+    font-size: 18px;
+}
+
+.ai-card-top h3 {
+    margin: 1px 0 5px;
+    color: #101c18;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.ai-card-top p {
+    margin: 0;
+    color: #7a8983;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.result-ai-form {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+}
+
+.result-ai-form textarea {
+    width: 100%;
+    min-height: 85px;
+    padding: 16px 18px;
+    border: 1px solid #dce7e3;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #18231f;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+    transition: 0.2s ease;
+}
+
+.result-ai-form textarea:focus {
+    border-color: #0e8f6e;
+    box-shadow: 0 0 0 3px rgba(14, 143, 110, 0.08);
+}
+
+.result-ai-form button {
+    min-width: 190px;
+    padding: 0 22px;
+    border: none;
+    border-radius: 12px;
+    background: #0e8f6e;
+    color: #ffffff;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.result-ai-form button:hover {
+    transform: translateY(-1px);
+    background: #0b7d60;
+}
+
+.result-ai-form button span {
+    margin-left: 5px;
+}
+
+.ai-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.ai-suggestions > span {
+    color: #8a9892;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.ai-suggestions button {
+    padding: 7px 12px;
+    background: #ffffff;
+    color: #53635d;
+    border: 1px solid #dfe8e5;
+    border-radius: 20px;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ai-suggestions button:hover {
+    color: #0e8f6e;
+    border-color: #0e8f6e;
+}
+
+.ai-response-box {
+    margin-top: 25px;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid #dce9e4;
+    border-radius: 15px;
+}
+
+.ai-response-header {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 17px;
+}
+
+.ai-response-icon {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e9f7f2;
+    color: #0e8f6e;
+    border-radius: 10px;
+}
+
+.ai-response-header span {
+    color: #0e8f6e;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.ai-response-header h3 {
+    margin: 2px 0 0;
+    color: #17221e;
+    font-size: 14px;
+}
+
+.ai-response-content {
+    color: #53635d;
+    font-size: 13px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+}
+
+.ai-response-disclaimer {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #e8eeec;
+    color: #8a9691;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    .result-ai-section {
+        padding: 28px 20px;
+    }
+
+    .result-ai-form {
+        flex-direction: column;
+    }
+
+    .result-ai-form button {
+        min-height: 48px;
+        width: 100%;
+    }
+
+}

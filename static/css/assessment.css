@@ -1,0 +1,429 @@
+.assessment-nav {
+    max-width: 1250px;
+    margin: auto;
+    padding: 25px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.back-link {
+    color: #64736e;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.assessment-page {
+    max-width: 850px;
+    margin: auto;
+    padding: 50px 25px 100px;
+}
+
+.assessment-heading {
+    text-align: center;
+}
+
+.page-label {
+    color: #0e8f6e;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.assessment-heading h1 {
+    margin-top: 12px;
+    font-size: 42px;
+    letter-spacing: -2px;
+}
+
+.assessment-heading p {
+    max-width: 570px;
+    margin: 14px auto 0;
+    color: #74817d;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+
+/* Progress */
+
+.progress-wrapper {
+    margin-top: 45px;
+}
+
+.progress-top {
+    display: flex;
+    justify-content: space-between;
+    color: #788681;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.progress-track {
+    width: 100%;
+    height: 6px;
+    background: #e5ece9;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    width: 33.33%;
+    height: 100%;
+    background: #0e8f6e;
+    border-radius: 20px;
+    transition: width 0.35s ease;
+}
+
+
+/* Card */
+
+.assessment-card {
+    margin-top: 25px;
+    background: white;
+    border: 1px solid #e3ebe8;
+    border-radius: 22px;
+    padding: 38px;
+    box-shadow: 0 20px 55px rgba(18, 58, 48, 0.06);
+}
+
+.form-step {
+    display: none;
+}
+
+.form-step.active {
+    display: block;
+}
+
+.step-heading {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    padding-bottom: 25px;
+    border-bottom: 1px solid #edf1ef;
+}
+
+.step-icon {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: #e9f7f3;
+    color: #0e8f6e;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.step-heading h2 {
+    font-size: 20px;
+    letter-spacing: -0.5px;
+}
+
+.step-heading p {
+    margin-top: 4px;
+    color: #87938f;
+    font-size: 12px;
+}
+
+
+/* Form */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+    margin-top: 30px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    color: #33443f;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    height: 50px;
+    padding: 0 15px;
+    border: 1px solid #dce5e2;
+    border-radius: 11px;
+    background: #fbfdfc;
+    color: #253630;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #0e8f6e;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(14, 143, 110, 0.08);
+}
+
+.form-group small {
+    color: #96a19d;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.input-unit {
+    position: relative;
+}
+
+.input-unit input {
+    padding-right: 75px;
+}
+
+.input-unit span {
+    position: absolute;
+    right: 15px;
+    top: 17px;
+    color: #8b9793;
+    font-size: 10px;
+}
+
+
+/* Notice */
+
+.assessment-notice {
+    margin-top: 28px;
+    padding: 18px;
+    background: #f4f9f7;
+    border: 1px solid #e1ece8;
+    border-radius: 12px;
+}
+
+.assessment-notice strong {
+    color: #285247;
+    font-size: 12px;
+}
+
+.assessment-notice p {
+    margin-top: 6px;
+    color: #75847f;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+
+/* Buttons */
+
+.form-actions {
+    margin-top: 35px;
+    padding-top: 25px;
+    border-top: 1px solid #edf1ef;
+    display: flex;
+    justify-content: space-between;
+}
+
+.form-actions button {
+    padding: 14px 22px;
+    border-radius: 11px;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.previous-btn {
+    border: 1px solid #dce5e2;
+    background: white;
+    color: #596963;
+}
+
+.next-btn,
+.analyze-btn {
+    margin-left: auto;
+    border: none;
+    background: #0e8f6e;
+    color: white;
+}
+
+.previous-btn:hover {
+    background: #f6f9f8;
+}
+
+.next-btn:hover,
+.analyze-btn:hover {
+    background: #08795c;
+}
+
+.analyze-btn {
+    display: none;
+}
+
+
+/* Mobile */
+
+@media (max-width: 600px) {
+
+    .assessment-page {
+        padding-top: 30px;
+    }
+
+    .assessment-heading h1 {
+        font-size: 32px;
+    }
+
+    .assessment-card {
+        padding: 25px 20px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .full-width {
+        grid-column: auto;
+    }
+
+    .back-link {
+        font-size: 11px;
+    }
+}
+
+/* =========================================
+   MEDICAL REPORT INFORMATION
+========================================= */
+
+.report-info-box {
+    max-width: 720px;
+
+    margin: 25px auto 0;
+
+    padding: 18px 20px;
+
+    background: #f3faf7;
+
+    border: 1px solid #dcece6;
+
+    border-radius: 12px;
+
+    text-align: left;
+}
+
+
+.report-info-box strong {
+    color: #0e8f6e;
+
+    font-size: 11px;
+
+    font-weight: 800;
+}
+
+
+.report-info-box p {
+    margin-top: 6px;
+
+    color: #697a74;
+
+    font-size: 10px;
+
+    line-height: 1.7;
+}
+
+
+/* =========================================
+   FORM HELP TEXT
+========================================= */
+
+.form-group small {
+    display: block;
+
+    margin-top: 7px;
+
+    color: #899691;
+
+    font-size: 9px;
+
+    line-height: 1.6;
+}
+
+
+/* =========================================
+   CLINICAL WARNING
+========================================= */
+
+.clinical-warning {
+    margin-bottom: 25px;
+
+    padding: 16px 18px;
+
+    background: #fffaf0;
+
+    border: 1px solid #f0e4c8;
+
+    border-radius: 11px;
+}
+
+
+.clinical-warning strong {
+    color: #8b681c;
+
+    font-size: 10px;
+
+    font-weight: 800;
+}
+
+
+.clinical-warning p {
+    margin-top: 5px;
+
+    color: #897c61;
+
+    font-size: 9px;
+
+    line-height: 1.7;
+}
+
+
+/* =========================================
+   ASSESSMENT DISCLAIMER
+========================================= */
+
+.assessment-disclaimer {
+    max-width: 750px;
+
+    margin: 25px auto 0;
+
+    padding: 18px 20px;
+
+    text-align: center;
+}
+
+
+.assessment-disclaimer strong {
+    color: #53635d;
+
+    font-size: 10px;
+
+    font-weight: 800;
+}
+
+
+.assessment-disclaimer p {
+    margin-top: 6px;
+
+    color: #8b9793;
+
+    font-size: 9px;
+
+    line-height: 1.7;
+}
+

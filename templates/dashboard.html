@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Dashboard | HealthTrack</title>
+
+
+    <!-- Google Font -->
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+
+    <!-- Main CSS -->
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+
+    <!-- Dashboard CSS -->
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+
+    <!-- Chart.js -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+
+<body>
+
+
+<!-- ============================================= -->
+<!-- NAVBAR -->
+<!-- ============================================= -->
+
+<nav class="dashboard-nav">
+
+
+    <a href="{{ url_for('home') }}"
+       class="logo">
+
+        <span class="logo-icon">+</span>
+
+        HealthTrack
+
+    </a>
+
+
+    <div class="dashboard-nav-links">
+
+
+        <span class="welcome-user">
+
+            Hi, {{ user.name }}
+
+        </span>
+
+        <a href="{{ url_for('ai_assistant') }}"
+       class="ai-assistant-link">
+        ✦ AI Assistant
+    </a>
+
+
+        <a href="{{ url_for('assessment') }}"
+           class="new-assessment-btn">
+
+            + New Assessment
+
+        </a>
+
+
+        <a href="{{ url_for('logout') }}"
+           class="logout-btn">
+
+            Logout
+
+        </a>
+
+
+    </div>
+
+
+</nav>
+
+
+
+<!-- ============================================= -->
+<!-- DASHBOARD -->
+<!-- ============================================= -->
+
+<main class="dashboard-page">
+
+
+    <!-- Header -->
+
+    <section class="dashboard-heading">
+
+
+        <div>
+
+            <span class="dashboard-label">
+
+                MY HEALTH DASHBOARD
+
+            </span>
+
+
+            <h1>
+
+                Welcome back,
+                {{ user.name.split()[0] }}.
+
+            </h1>
+
+
+            <p>
+
+                Track your previous assessments and
+                understand how your recorded indicators
+                change over time.
+
+            </p>
+
+
+        </div>
+
+
+        <a href="{{ url_for('assessment') }}"
+           class="start-assessment-btn">
+
+            Start New Assessment →
+
+        </a>
+
+
+    </section>
+
+
+
+    {% if assessments %}
+
+
+    <!-- ========================================= -->
+    <!-- STATS -->
+    <!-- ========================================= -->
+
+    <section class="dashboard-stats">
+
+
+        <!-- Total Assessments -->
+
+        <div class="dashboard-stat-card">
+
+
+            <div class="stat-top">
+
+                <span>
+
+                    TOTAL ASSESSMENTS
+
+                </span>
+
+
+                <div class="stat-icon">
+
+                    ◎
+
+                </div>
+
+
+            </div>
+
+
+            <strong>
+
+                {{ total_assessments }}
+
+            </strong>
+
+
+            <p>
+
+                Assessments completed
+
+            </p>
+
+
+        </div>
+
+
+
+        <!-- Latest Risk -->
+
+        <div class="dashboard-stat-card">
+
+
+            <div class="stat-top">
+
+                <span>
+
+                    LATEST RISK ESTIMATE
+
+                </span>
+
+
+                <div class="stat-icon">
+
+                    ↗
+
+                </div>
+
+
+            </div>
+
+
+            <strong>
+
+                {{ latest_assessment.risk_level }}
+
+            </strong>
+
+
+            <p>
+
+                Latest model-based result
+
+            </p>
+
+
+        </div>
+
+
+
+        <!-- Latest Score -->
+
+        <div class="dashboard-stat-card">
+
+
+            <div class="stat-top">
+
+                <span>
+
+                    LATEST MODEL SCORE
+
+                </span>
+
+
+                <div class="stat-icon">
+
+                    %
+
+                </div>
+
+
+            </div>
+
+
+            <strong>
+
+                {{ latest_assessment.probability }}%
+
+            </strong>
+
+
+            <p>
+
+                Model-estimated probability
+
+            </p>
+
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- ========================================= -->
+    <!-- CHART -->
+    <!-- ========================================= -->
+
+    <section class="dashboard-panel">
+
+
+        <div class="panel-heading">
+
+
+            <div>
+
+                <span class="dashboard-label">
+
+                    ASSESSMENT TREND
+
+                </span>
+
+
+                <h2>
+
+                    Model score history
+
+                </h2>
+
+
+                <p>
+
+                    See how your model-estimated score
+                    has changed across assessments.
+
+                </p>
+
+
+            </div>
+
+
+        </div>
+
+
+
+        <div class="chart-container">
+
+            <canvas id="riskChart"></canvas>
+
+        </div>
+
+
+        <p class="chart-note">
+
+            Changes in this chart reflect assessment inputs
+            and model estimates. They do not represent a
+            medically verified improvement or decline.
+
+        </p>
+
+
+    </section>
+
+
+
+    <!-- ========================================= -->
+    <!-- RECENT ASSESSMENTS -->
+    <!-- ========================================= -->
+
+    <section class="dashboard-panel">
+
+
+        <div class="panel-heading">
+
+
+            <div>
+
+                <span class="dashboard-label">
+
+                    HISTORY
+
+                </span>
+
+
+                <h2>
+
+                    Recent assessments
+
+                </h2>
+
+
+                <p>
+
+                    A history of your previous HealthTrack
+                    assessments.
+
+                </p>
+
+
+            </div>
+
+
+        </div>
+
+
+
+        <div class="history-table-wrapper">
+
+
+            <table class="history-table">
+
+
+                <thead>
+
+
+                    <tr>
+
+                        <th>Date</th>
+
+                        <th>Blood Pressure</th>
+
+                        <th>Cholesterol</th>
+
+                        <th>Heart Rate</th>
+
+                        <th>Risk</th>
+
+                        <th>Model Score</th>
+
+                    </tr>
+
+
+                </thead>
+
+
+                <tbody>
+
+
+                    {% for assessment in assessments %}
+
+
+                    <tr>
+
+
+                        <td>
+
+                            {{ assessment.created_at.strftime("%d %b %Y") }}
+
+                        </td>
+
+
+                        <td>
+
+                            {{ assessment.trestbps|int }}
+                            mmHg
+
+                        </td>
+
+
+                        <td>
+
+                            {{ assessment.chol|int }}
+                            mg/dL
+
+                        </td>
+
+
+                        <td>
+
+                            {{ assessment.thalach|int }}
+                            bpm
+
+                        </td>
+
+
+                        <td>
+
+
+                            <span class="
+                                history-status
+                                {% if assessment.risk_level == 'Lower' %}
+                                    lower
+                                {% else %}
+                                    elevated
+                                {% endif %}
+                            ">
+
+                                {{ assessment.risk_level }}
+
+                            </span>
+
+
+                        </td>
+
+
+                        <td>
+
+                            <strong>
+
+                                {{ assessment.probability }}%
+
+                            </strong>
+
+                        </td>
+
+
+                    </tr>
+
+
+                    {% endfor %}
+
+
+                </tbody>
+
+
+            </table>
+
+
+        </div>
+
+
+    </section>
+
+
+
+    {% else %}
+
+
+    <!-- ========================================= -->
+    <!-- EMPTY DASHBOARD -->
+    <!-- ========================================= -->
+
+    <section class="empty-dashboard">
+
+
+        <div class="empty-icon">
+
+            +
+
+        </div>
+
+
+        <span class="dashboard-label">
+
+            GET STARTED
+
+        </span>
+
+
+        <h2>
+
+            Your dashboard is ready.
+
+        </h2>
+
+
+        <p>
+
+            Complete your first health assessment to
+            see your model-based result, indicator
+            analysis and assessment history here.
+
+        </p>
+
+
+        <a href="{{ url_for('assessment') }}"
+           class="start-assessment-btn">
+
+            Start Your First Assessment →
+
+        </a>
+
+
+    </section>
+
+
+    {% endif %}
+
+
+</main>
+
+
+
+<!-- ============================================= -->
+<!-- CHART SCRIPT -->
+<!-- ============================================= -->
+
+
+{% if assessments %}
+
+
+<script>
+
+
+    const chartLabels =
+        {{ chart_labels | tojson }};
+
+
+    const chartProbabilities =
+        {{ chart_probabilities | tojson }};
+
+
+    const chartCanvas =
+        document.getElementById("riskChart");
+
+
+    new Chart(
+        chartCanvas,
+        {
+
+            type: "line",
+
+            data: {
+
+                labels: chartLabels,
+
+                datasets: [
+
+                    {
+
+                        label: "Model Score (%)",
+
+                        data: chartProbabilities,
+
+                        borderColor: "#0e8f6e",
+
+                        backgroundColor:
+                            "rgba(14, 143, 110, 0.08)",
+
+                        borderWidth: 3,
+
+                        pointRadius: 5,
+
+                        pointBackgroundColor:
+                            "#0e8f6e",
+
+                        tension: 0.35,
+
+                        fill: true
+
+                    }
+
+                ]
+
+            },
+
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+
+                        display: false
+
+                    }
+
+                },
+
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        max: 100,
+
+                        ticks: {
+
+                            callback: function(value) {
+
+                                return value + "%";
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+    );
+
+
+</script>
+
+
+{% endif %}
+
+
+</body>
+
+</html>

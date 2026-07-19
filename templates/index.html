@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HealthTrack | Personal Health & Lifestyle Analyzer</title>
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+
+            <a href="/" class="logo">
+                <span class="logo-icon">+</span>
+                HealthTrack
+            </a>
+
+            <div class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#about">About</a>
+            </div>
+
+            <div class="nav-auth">
+
+    {% if session.get("user_id") %}
+
+    <span class="user-name">
+        Hi, {{ session.get("user_name") }}
+    </span>
+
+    <a href="{{ url_for('dashboard') }}" class="login-link">
+        Dashboard
+    </a>
+
+    <a href="{{ url_for('ai_assistant') }}" class="login-link">
+        ✦ AI Assistant
+    </a>
+
+    <a href="{{ url_for('logout') }}" class="login-link">
+        Logout
+    </a>
+
+    <a href="{{ url_for('assessment') }}" class="nav-btn">
+        Start Assessment
+    </a>
+
+{% else %}
+
+        <a href="{{ url_for('login') }}" class="login-link">
+            Sign In
+        </a>
+
+        <a href="{{ url_for('register') }}" class="nav-btn">
+            Create Account
+        </a>
+
+    {% endif %}
+
+</div>
+
+        </div>
+    </nav>
+
+
+    <!-- Hero Section -->
+    <main>
+
+        <section class="hero">
+
+            <div class="hero-content">
+
+                <div class="hero-badge">
+                    <span>●</span>
+                    Built for better health awareness
+                </div>
+
+                <h1>
+                    Understand Your Health.<br>
+                    <span>Improve Your Lifestyle.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Get data-driven insights based on your health and lifestyle
+                    indicators. Understand your risk factors and discover simple
+                    ways to build healthier everyday habits.
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="{{ url_for('assessment') }}" class="primary-btn">
+                        Start Your Assessment
+                        <span>→</span>
+                    </a>
+
+                    <a href="#how-it-works" class="secondary-btn">
+                        See How It Works
+                    </a>
+                </div>
+
+                <p class="hero-note">
+                    ✓ Free health assessment &nbsp;&nbsp; ✓ Takes only a few minutes
+                </p>
+
+            </div>
+
+
+            <!-- Dashboard Preview -->
+            <div class="hero-visual">
+
+                <div class="dashboard-card">
+
+                    <div class="dashboard-header">
+                        <div>
+                            <p>Your Health Overview</p>
+                            <h3>Health Dashboard</h3>
+                        </div>
+
+                        <div class="profile-circle">
+                            HT
+                        </div>
+                    </div>
+
+
+                    <div class="score-section">
+
+                        <div class="score-circle">
+                            <div>
+                                <strong>72</strong>
+                                <span>/100</span>
+                            </div>
+                        </div>
+
+                        <div class="score-info">
+                            <span class="status">Good Progress</span>
+                            <h3>Your Health Score</h3>
+                            <p>
+                                Your overall lifestyle indicators are looking good.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="health-stats">
+
+                        <div class="stat-card">
+                            <span>BMI</span>
+                            <strong>24.2</strong>
+                            <small>Healthy Range</small>
+                        </div>
+
+                        <div class="stat-card">
+                            <span>Risk Level</span>
+                            <strong>Low</strong>
+                            <small>Model Estimate</small>
+                        </div>
+
+                        <div class="stat-card">
+                            <span>Lifestyle</span>
+                            <strong>Good</strong>
+                            <small>Keep it up</small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Features -->
+        <section class="features" id="features">
+
+            <div class="section-heading">
+                <span>HEALTHTRACK</span>
+                <h2>Everything you need to understand your health better.</h2>
+                <p>
+                    Simple insights designed to help you become more aware of
+                    your health and lifestyle indicators.
+                </p>
+            </div>
+
+
+            <div class="feature-grid">
+
+                <div class="feature-card">
+                    <div class="feature-icon">◎</div>
+                    <h3>Health Assessment</h3>
+                    <p>
+                        Complete a simple assessment based on your basic health
+                        and lifestyle information.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">⌁</div>
+                    <h3>ML-Based Insights</h3>
+                    <p>
+                        Get a model-based risk estimate using machine learning
+                        trained on a public health dataset.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">↗</div>
+                    <h3>Track Your Progress</h3>
+                    <p>
+                        View your previous assessments and understand how your
+                        recorded indicators change over time.
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+        <!-- How It Works -->
+<section class="how-it-works" id="how-it-works">
+
+    <div class="section-heading">
+        <span>HOW IT WORKS</span>
+        <h2>From health indicators to meaningful insights.</h2>
+        <p>
+            HealthTrack makes it simple to complete an assessment
+            and understand your model-based results.
+        </p>
+    </div>
+
+    <div class="steps-grid">
+
+        <div class="step-card">
+            <span class="step-number">01</span>
+            <h3>Create Your Account</h3>
+            <p>
+                Sign up to securely access your personal dashboard
+                and keep your assessment history in one place.
+            </p>
+        </div>
+
+        <div class="step-line"></div>
+
+        <div class="step-card">
+            <span class="step-number">02</span>
+            <h3>Complete Assessment</h3>
+            <p>
+                Enter the required health indicators through our
+                simple three-step assessment form.
+            </p>
+        </div>
+
+        <div class="step-line"></div>
+
+        <div class="step-card">
+            <span class="step-number">03</span>
+            <h3>Get Your Insights</h3>
+            <p>
+                Receive a machine-learning-based risk estimate and
+                an easy-to-understand indicator breakdown.
+            </p>
+        </div>
+
+        <div class="step-line"></div>
+
+        <div class="step-card">
+            <span class="step-number">04</span>
+            <h3>Track Your History</h3>
+            <p>
+                Access your dashboard to review previous assessments
+                and visualize changes in your recorded results.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- About / SDG Section -->
+<section class="about-section" id="about">
+
+    <div class="about-container">
+
+        <div class="about-content">
+
+            <span class="about-label">
+                BUILT AROUND SDG 3
+            </span>
+
+            <h2>
+                Technology for better
+                <span>health awareness.</span>
+            </h2>
+
+            <p>
+                HealthTrack is an educational health-awareness platform
+                developed around the United Nations Sustainable Development
+                Goal 3: Good Health and Well-Being.
+            </p>
+
+            <p>
+                By combining machine learning with an accessible web
+                experience, the project aims to help users better understand
+                selected health indicators and encourage informed health
+                awareness.
+            </p>
+
+            <div class="about-note">
+                <div class="about-note-icon">+</div>
+
+                <div>
+                    <strong>Educational Purpose</strong>
+                    <p>
+                        HealthTrack does not diagnose medical conditions or
+                        replace consultation with qualified healthcare professionals.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+
+        <div class="about-visual">
+
+            <div class="sdg-card">
+
+                <span class="sdg-small">UNITED NATIONS</span>
+
+                <div class="sdg-number">03</div>
+
+                <h3>Good Health<br>and Well-Being</h3>
+
+                <p>
+                    Supporting awareness through accessible,
+                    data-driven technology.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- Final CTA -->
+<section class="final-cta">
+
+    <div class="cta-content">
+
+        <span>START YOUR HEALTH JOURNEY</span>
+
+        <h2>Ready to understand your health indicators?</h2>
+
+        <p>
+            Complete your HealthTrack assessment and receive
+            your personalized model-based insights.
+        </p>
+
+        {% if session.get("user_id") %}
+
+            <a href="{{ url_for('assessment') }}" class="cta-btn">
+                Start New Assessment →
+            </a>
+
+        {% else %}
+
+            <a href="{{ url_for('register') }}" class="cta-btn">
+                Create Your Free Account →
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+    </main>
+
+
+    <footer>
+        <p>
+            HealthTrack is an educational health-awareness tool and does not
+            provide medical diagnosis or treatment.
+        </p>
+    </footer>
+
+</body>
+</html>

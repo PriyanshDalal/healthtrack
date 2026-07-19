@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sign In | HealthTrack</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+
+<body>
+
+<div class="auth-page">
+
+    <div class="auth-brand">
+
+        <a href="{{ url_for('home') }}" class="logo">
+            <span class="logo-icon">+</span>
+            HealthTrack
+        </a>
+
+        <div class="brand-content">
+
+            <span>WELCOME BACK</span>
+
+            <h1>
+                Continue your<br>
+                <em>health journey.</em>
+            </h1>
+
+            <p>
+                Sign in to access your assessments
+                and continue tracking your health indicators.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="auth-form-area">
+
+        <div class="auth-box">
+
+            <div class="auth-heading">
+                <span>WELCOME BACK</span>
+                <h2>Sign in to HealthTrack</h2>
+                <p>Enter your account details to continue.</p>
+            </div>
+
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="flash-message">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+
+            <form method="POST">
+
+                <div class="auth-group">
+
+                    <label>Email Address</label>
+
+                    <input
+                        type="email"
+                        name="email"
+                        placeholder="you@example.com"
+                        required>
+
+                </div>
+
+
+                <div class="auth-group">
+
+                    <label>Password</label>
+
+                    <input
+                        type="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        required>
+
+                </div>
+
+
+                <button type="submit" class="auth-btn">
+                    Sign In →
+                </button>
+
+            </form>
+
+
+            <p class="auth-switch">
+                Don't have an account?
+                <a href="{{ url_for('register') }}">
+                    Create one
+                </a>
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
