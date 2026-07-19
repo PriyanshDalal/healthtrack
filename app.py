@@ -14,10 +14,14 @@ from flask import (
 )
 
 from flask_sqlalchemy import SQLAlchemy
+from flask_migrate import Migrate
+
 from werkzeug.security import (
     generate_password_hash,
     check_password_hash
 )
+
+from werkzeug.utils import secure_filename
 
 import joblib
 import pandas as pd
@@ -31,7 +35,6 @@ load_dotenv(override=True)
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
-# Gemini Client
 gemini_client = genai.Client(
     api_key=GEMINI_API_KEY
 )
@@ -43,7 +46,6 @@ gemini_client = genai.Client(
 
 app = Flask(__name__)
 
-# Required for Flask sessions and flash messages
 app.config["SECRET_KEY"] = os.getenv(
     "FLASK_SECRET_KEY",
     "healthtrack-development-secret-key"
@@ -58,10 +60,44 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 
 # ==================================================
+# PROFILE IMAGE UPLOAD CONFIGURATION
+# ==================================================
+
+app.config["UPLOAD_FOLDER"] = os.path.join(
+    "static",
+    "uploads",
+    "profile"
+)
+
+# Maximum upload size = 5 MB
+app.config["MAX_CONTENT_LENGTH"] = (
+    5 * 1024 * 1024
+)
+
+ALLOWED_EXTENSIONS = {
+    "png",
+    "jpg",
+    "jpeg",
+    "webp"
+}
+
+# Automatically create upload folder if missing
+os.makedirs(
+    app.config["UPLOAD_FOLDER"],
+    exist_ok=True
+)
+
+
+# ==================================================
 # DATABASE INITIALIZATION
 # ==================================================
 
 db = SQLAlchemy(app)
+
+migrate = Migrate(
+    app,
+    db
+)
 
 
 # ==================================================
@@ -91,6 +127,18 @@ class User(db.Model):
         nullable=False
     )
 
+    # Optional phone number
+    phone = db.Column(
+        db.String(20),
+        nullable=True
+    )
+
+    # Stores uploaded profile image filename
+    profile_image = db.Column(
+        db.String(255),
+        nullable=True
+    )
+
 
 # ==================================================
 # ASSESSMENT MODEL
@@ -103,14 +151,12 @@ class Assessment(db.Model):
         primary_key=True
     )
 
-    # Connect assessment with user
     user_id = db.Column(
         db.Integer,
         db.ForeignKey("user.id"),
         nullable=False
     )
 
-    # Important health indicators
     age = db.Column(
         db.Float,
         nullable=False
@@ -131,7 +177,6 @@ class Assessment(db.Model):
         nullable=False
     )
 
-    # ML Result
     risk_level = db.Column(
         db.String(50),
         nullable=False
@@ -142,7 +187,6 @@ class Assessment(db.Model):
         nullable=False
     )
 
-    # Assessment Date
     created_at = db.Column(
         db.DateTime,
         default=db.func.current_timestamp()
@@ -189,7 +233,6 @@ def home():
 )
 def register():
 
-    # If user is already logged in
     if "user_id" in session:
 
         return redirect(
@@ -210,7 +253,6 @@ def register():
             "password"
         ]
 
-        # Check if account already exists
         existing_user = User.query.filter_by(
             email=email
         ).first()
@@ -225,16 +267,16 @@ def register():
                 url_for("register")
             )
 
-        # Hash password
         hashed_password = generate_password_hash(
             password
         )
 
-        # Create user
         new_user = User(
             name=name,
             email=email,
-            password=hashed_password
+            password=hashed_password,
+            phone=None,
+            profile_image=None
         )
 
         db.session.add(
@@ -266,7 +308,6 @@ def register():
 )
 def login():
 
-    # If already logged in
     if "user_id" in session:
 
         return redirect(
@@ -283,12 +324,10 @@ def login():
             "password"
         ]
 
-        # Find user
         user = User.query.filter_by(
             email=email
         ).first()
 
-        # Verify password
         if user and check_password_hash(
             user.password,
             password
@@ -330,6 +369,213 @@ def logout():
 
 
 # ==================================================
+# USER PROFILE
+# ==================================================
+
+@app.route(
+    "/profile",
+    methods=["GET", "POST"]
+)
+def profile():
+
+    # Login required
+    if "user_id" not in session:
+
+        flash(
+            "Please sign in to view your profile."
+        )
+
+        return redirect(
+            url_for("login")
+        )
+
+    # Get current logged-in user
+    user = db.session.get(
+        User,
+        session["user_id"]
+    )
+
+    if not user:
+
+        session.clear()
+
+        return redirect(
+            url_for("login")
+        )
+
+
+    # ==================================================
+    # UPDATE PROFILE
+    # ==================================================
+
+    if request.method == "POST":
+
+        name = request.form.get(
+            "name",
+            ""
+        ).strip()
+
+        phone = request.form.get(
+            "phone",
+            ""
+        ).strip()
+
+
+        # Name validation
+        if not name:
+
+            flash(
+                "Name cannot be empty."
+            )
+
+            return redirect(
+                url_for("profile")
+            )
+
+
+        # Update basic information
+        user.name = name
+
+        user.phone = (
+            phone
+            if phone
+            else None
+        )
+
+
+        # ==================================================
+        # REMOVE CURRENT PROFILE PHOTO
+        # ==================================================
+
+        if request.form.get(
+            "remove_photo"
+        ) == "1":
+
+            if user.profile_image:
+
+                old_photo_path = os.path.join(
+                    app.config["UPLOAD_FOLDER"],
+                    user.profile_image
+                )
+
+                if os.path.exists(
+                    old_photo_path
+                ):
+
+                    os.remove(
+                        old_photo_path
+                    )
+
+            user.profile_image = None
+
+
+        # ==================================================
+        # UPLOAD / CHANGE PROFILE PHOTO
+        # ==================================================
+
+        profile_photo = request.files.get(
+            "profile_photo"
+        )
+
+
+        if (
+            profile_photo
+            and profile_photo.filename
+        ):
+
+            original_filename = secure_filename(
+                profile_photo.filename
+            )
+
+            extension = (
+                original_filename
+                .rsplit(".", 1)[1]
+                .lower()
+                if "." in original_filename
+                else ""
+            )
+
+
+            # Check allowed file extension
+            if extension not in ALLOWED_EXTENSIONS:
+
+                flash(
+                    "Please upload a PNG, JPG, JPEG or WEBP image."
+                )
+
+                return redirect(
+                    url_for("profile")
+                )
+
+
+            # Unique filename for current user
+            filename = (
+                f"user_{user.id}_profile."
+                f"{extension}"
+            )
+
+
+            # Delete previous photo if user has one
+            if user.profile_image:
+
+                old_photo_path = os.path.join(
+                    app.config["UPLOAD_FOLDER"],
+                    user.profile_image
+                )
+
+                if os.path.exists(
+                    old_photo_path
+                ):
+
+                    os.remove(
+                        old_photo_path
+                    )
+
+
+            # Save new photo
+            photo_path = os.path.join(
+                app.config["UPLOAD_FOLDER"],
+                filename
+            )
+
+            profile_photo.save(
+                photo_path
+            )
+
+            # Save filename in database
+            user.profile_image = filename
+
+
+        # Save all profile changes
+        db.session.commit()
+
+
+        # Update session name
+        session[
+            "user_name"
+        ] = user.name
+
+
+        flash(
+            "Profile updated successfully."
+        )
+
+        return redirect(
+            url_for("profile")
+        )
+
+
+    # ==================================================
+    # SHOW PROFILE PAGE
+    # ==================================================
+
+    return render_template(
+        "profile.html",
+        user=user
+    )
+
+
+# ==================================================
 # ASSESSMENT PAGE
 # ==================================================
 
@@ -346,8 +592,22 @@ def assessment():
             url_for("login")
         )
 
+    user = db.session.get(
+        User,
+        session["user_id"]
+    )
+
+    if not user:
+
+        session.clear()
+
+        return redirect(
+            url_for("login")
+        )
+
     return render_template(
-        "assessment.html"
+        "assessment.html",
+        user=user
     )
 
 
@@ -361,7 +621,6 @@ def assessment():
 )
 def predict():
 
-    # Login required
     if "user_id" not in session:
 
         flash(
@@ -371,6 +630,7 @@ def predict():
         return redirect(
             url_for("login")
         )
+
 
     # ==================================================
     # GET ALL 13 ML FEATURES
@@ -479,13 +739,12 @@ def predict():
     risk_factors = []
 
 
-    # --------------------------------------------------
     # RESTING BLOOD PRESSURE
-    # --------------------------------------------------
 
     if input_data["trestbps"] >= 140:
 
         risk_factors.append({
+
             "name":
                 "Resting Blood Pressure",
 
@@ -495,11 +754,13 @@ def predict():
             "message":
                 "Your entered resting blood pressure "
                 "is relatively high."
+
         })
 
     elif input_data["trestbps"] >= 120:
 
         risk_factors.append({
+
             "name":
                 "Resting Blood Pressure",
 
@@ -509,11 +770,13 @@ def predict():
             "message":
                 "Your entered resting blood pressure "
                 "is above the lower range."
+
         })
 
     else:
 
         risk_factors.append({
+
             "name":
                 "Resting Blood Pressure",
 
@@ -523,16 +786,16 @@ def predict():
             "message":
                 "Your entered resting blood pressure "
                 "is within a lower range."
+
         })
 
 
-    # --------------------------------------------------
     # CHOLESTEROL
-    # --------------------------------------------------
 
     if input_data["chol"] >= 240:
 
         risk_factors.append({
+
             "name":
                 "Cholesterol",
 
@@ -542,11 +805,13 @@ def predict():
             "message":
                 "Your entered cholesterol value "
                 "is relatively high."
+
         })
 
     elif input_data["chol"] >= 200:
 
         risk_factors.append({
+
             "name":
                 "Cholesterol",
 
@@ -556,11 +821,13 @@ def predict():
             "message":
                 "Your entered cholesterol value "
                 "is in a borderline range."
+
         })
 
     else:
 
         risk_factors.append({
+
             "name":
                 "Cholesterol",
 
@@ -570,16 +837,16 @@ def predict():
             "message":
                 "Your entered cholesterol value "
                 "is within a lower range."
+
         })
 
 
-    # --------------------------------------------------
     # EXERCISE-INDUCED ANGINA
-    # --------------------------------------------------
 
     if input_data["exang"] == 1:
 
         risk_factors.append({
+
             "name":
                 "Exercise-Induced Angina",
 
@@ -589,11 +856,13 @@ def predict():
             "message":
                 "You indicated exercise-induced angina "
                 "in the assessment."
+
         })
 
     else:
 
         risk_factors.append({
+
             "name":
                 "Exercise-Induced Angina",
 
@@ -603,16 +872,16 @@ def predict():
             "message":
                 "No exercise-induced angina "
                 "was indicated."
+
         })
 
 
-    # --------------------------------------------------
     # FASTING BLOOD SUGAR
-    # --------------------------------------------------
 
     if input_data["fbs"] == 1:
 
         risk_factors.append({
+
             "name":
                 "Fasting Blood Sugar",
 
@@ -622,11 +891,13 @@ def predict():
             "message":
                 "The entered fasting blood sugar "
                 "category is above 120 mg/dL."
+
         })
 
     else:
 
         risk_factors.append({
+
             "name":
                 "Fasting Blood Sugar",
 
@@ -636,6 +907,7 @@ def predict():
             "message":
                 "The entered fasting blood sugar "
                 "category is 120 mg/dL or below."
+
         })
 
 
@@ -705,25 +977,32 @@ def predict():
     # SHOW RESULT PAGE
     # ==================================================
 
+    user = db.session.get(
+    User,
+    session["user_id"]
+)
+
     return render_template(
 
-        "result.html",
+    "result.html",
 
-        risk_level=risk_level,
+    user=user,
 
-        probability=risk_probability,
+    risk_level=risk_level,
 
-        message=result_message,
+    probability=risk_probability,
 
-        data=input_data,
+    message=result_message,
 
-        risk_factors=risk_factors,
+    data=input_data,
 
-        ai_response=None,
+    risk_factors=risk_factors,
 
-        ai_question=None
+    ai_response=None,
 
-    )
+    ai_question=None
+
+)
 
 
 # ==================================================
@@ -733,7 +1012,6 @@ def predict():
 @app.route("/dashboard")
 def dashboard():
 
-    # Login required
     if "user_id" not in session:
 
         flash(
@@ -744,33 +1022,53 @@ def dashboard():
             url_for("login")
         )
 
-    # Get current user
+
     user = db.session.get(
         User,
         session["user_id"]
     )
 
-    # Get assessments
+
+    if not user:
+
+        session.clear()
+
+        return redirect(
+            url_for("login")
+        )
+
+
     assessments = Assessment.query.filter_by(
+
         user_id=session["user_id"]
+
     ).order_by(
+
         Assessment.created_at.desc()
+
     ).all()
+
 
     total_assessments = len(
         assessments
     )
 
+
     latest_assessment = (
+
         assessments[0]
+
         if assessments
+
         else None
+
     )
 
-    # Chart data
+
     chart_assessments = list(
         reversed(assessments)
     )
+
 
     chart_labels = [
 
@@ -783,6 +1081,7 @@ def dashboard():
 
     ]
 
+
     chart_probabilities = [
 
         assessment.probability
@@ -791,6 +1090,7 @@ def dashboard():
         in chart_assessments
 
     ]
+
 
     return render_template(
 
@@ -821,7 +1121,6 @@ def dashboard():
 )
 def ai_assistant():
 
-    # Login required
     if "user_id" not in session:
 
         flash(
@@ -831,6 +1130,7 @@ def ai_assistant():
         return redirect(
             url_for("login")
         )
+
 
     ai_response = None
 
@@ -878,12 +1178,14 @@ User question:
 {user_question}
 """
 
+
                 response = (
                     gemini_client.models.generate_content(
                         model="gemini-3.5-flash",
                         contents=prompt
                     )
                 )
+
 
                 ai_response = response.text
 
@@ -916,59 +1218,104 @@ User question:
 # RESULT-AWARE AI ASSISTANT
 # ==================================================
 
-@app.route("/result-ai", methods=["POST"])
+@app.route(
+    "/result-ai",
+    methods=["POST"]
+)
 def result_ai():
 
-    # Login required
     if "user_id" not in session:
-        flash("Please sign in to use the AI Assistant.")
-        return redirect(url_for("login"))
 
-    # Get latest assessment context
-    result_context = session.get("latest_result")
+        flash(
+            "Please sign in to use the AI Assistant."
+        )
+
+        return redirect(
+            url_for("login")
+        )
+
+
+    result_context = session.get(
+        "latest_result"
+    )
+
 
     if not result_context:
-        flash("Please complete an assessment first.")
-        return redirect(url_for("assessment"))
 
-    # Get user's question
+        flash(
+            "Please complete an assessment first."
+        )
+
+        return redirect(
+            url_for("assessment")
+        )
+
+
     user_question = request.form.get(
         "question",
         ""
     ).strip()
 
+
     if not user_question:
-        return redirect(url_for("assessment"))
+
+        return redirect(
+            url_for("assessment")
+        )
+
 
     # ==================================================
     # RECREATE RESULT DATA
     # ==================================================
 
     data = {
-        "age": result_context["age"],
-        "trestbps": result_context["blood_pressure"],
-        "chol": result_context["cholesterol"],
-        "thalach": result_context["max_heart_rate"],
-        "fbs": result_context["fasting_blood_sugar"],
-        "exang": result_context["exercise_induced_angina"]
+
+        "age":
+            result_context["age"],
+
+        "trestbps":
+            result_context["blood_pressure"],
+
+        "chol":
+            result_context["cholesterol"],
+
+        "thalach":
+            result_context["max_heart_rate"],
+
+        "fbs":
+            result_context["fasting_blood_sugar"],
+
+        "exang":
+            result_context["exercise_induced_angina"]
+
     }
 
-    risk_level = result_context["risk_level"]
-    risk_probability = result_context["probability"]
 
-    # Result message
+    risk_level = result_context[
+        "risk_level"
+    ]
+
+    risk_probability = result_context[
+        "probability"
+    ]
+
+
     if risk_level == "Elevated":
+
         result_message = (
             "The model identified a pattern associated "
             "with an elevated heart disease risk "
             "in the dataset."
         )
+
     else:
+
         result_message = (
             "The model identified a pattern associated "
             "with a lower heart disease risk "
             "in the dataset."
         )
+
 
     # ==================================================
     # RECREATE RISK FACTORS
@@ -976,111 +1323,176 @@ def result_ai():
 
     risk_factors = []
 
+
     # Blood Pressure
+
     if data["trestbps"] >= 140:
 
         risk_factors.append({
-            "name": "Resting Blood Pressure",
-            "status": "Needs Attention",
+
+            "name":
+                "Resting Blood Pressure",
+
+            "status":
+                "Needs Attention",
+
             "message":
                 "Your entered resting blood pressure "
                 "is relatively high."
+
         })
 
     elif data["trestbps"] >= 120:
 
         risk_factors.append({
-            "name": "Resting Blood Pressure",
-            "status": "Can Improve",
+
+            "name":
+                "Resting Blood Pressure",
+
+            "status":
+                "Can Improve",
+
             "message":
                 "Your entered resting blood pressure "
                 "is above the lower range."
+
         })
 
     else:
 
         risk_factors.append({
-            "name": "Resting Blood Pressure",
-            "status": "Good",
+
+            "name":
+                "Resting Blood Pressure",
+
+            "status":
+                "Good",
+
             "message":
                 "Your entered resting blood pressure "
                 "is within a lower range."
+
         })
 
 
     # Cholesterol
+
     if data["chol"] >= 240:
 
         risk_factors.append({
-            "name": "Cholesterol",
-            "status": "Needs Attention",
+
+            "name":
+                "Cholesterol",
+
+            "status":
+                "Needs Attention",
+
             "message":
                 "Your entered cholesterol value "
                 "is relatively high."
+
         })
 
     elif data["chol"] >= 200:
 
         risk_factors.append({
-            "name": "Cholesterol",
-            "status": "Can Improve",
+
+            "name":
+                "Cholesterol",
+
+            "status":
+                "Can Improve",
+
             "message":
                 "Your entered cholesterol value "
                 "is in a borderline range."
+
         })
 
     else:
 
         risk_factors.append({
-            "name": "Cholesterol",
-            "status": "Good",
+
+            "name":
+                "Cholesterol",
+
+            "status":
+                "Good",
+
             "message":
                 "Your entered cholesterol value "
                 "is within a lower range."
+
         })
 
 
     # Exercise-Induced Angina
+
     if data["exang"] == 1:
 
         risk_factors.append({
-            "name": "Exercise-Induced Angina",
-            "status": "Needs Attention",
+
+            "name":
+                "Exercise-Induced Angina",
+
+            "status":
+                "Needs Attention",
+
             "message":
                 "You indicated exercise-induced angina "
                 "in the assessment."
+
         })
 
     else:
 
         risk_factors.append({
-            "name": "Exercise-Induced Angina",
-            "status": "Good",
+
+            "name":
+                "Exercise-Induced Angina",
+
+            "status":
+                "Good",
+
             "message":
                 "No exercise-induced angina "
                 "was indicated."
+
         })
 
 
     # Fasting Blood Sugar
+
     if data["fbs"] == 1:
 
         risk_factors.append({
-            "name": "Fasting Blood Sugar",
-            "status": "Can Improve",
+
+            "name":
+                "Fasting Blood Sugar",
+
+            "status":
+                "Can Improve",
+
             "message":
                 "The entered fasting blood sugar "
                 "category is above 120 mg/dL."
+
         })
 
     else:
 
         risk_factors.append({
-            "name": "Fasting Blood Sugar",
-            "status": "Good",
+
+            "name":
+                "Fasting Blood Sugar",
+
+            "status":
+                "Good",
+
             "message":
                 "The entered fasting blood sugar "
                 "category is 120 mg/dL or below."
+
         })
 
 
@@ -1126,12 +1538,17 @@ Instructions:
 10. Keep the answer concise and easy to understand.
 """
 
-        response = gemini_client.models.generate_content(
-            model="gemini-3.5-flash",
-            contents=prompt
+
+        response = (
+            gemini_client.models.generate_content(
+                model="gemini-3.5-flash",
+                contents=prompt
+            )
         )
 
+
         ai_response = response.text
+
 
     except Exception as error:
 
@@ -1150,40 +1567,32 @@ Instructions:
     # RETURN TO SAME RESULT PAGE
     # ==================================================
 
-    return render_template(
-        "result.html",
-
-        risk_level=risk_level,
-
-        probability=risk_probability,
-
-        message=result_message,
-
-        data=data,
-
-        risk_factors=risk_factors,
-
-        ai_response=ai_response,
-
-        ai_question=user_question
-    )
-
-
-    # ==================================================
-    # SHOW RESULT AI PAGE
-    # ==================================================
+    user = db.session.get(
+    User,
+    session["user_id"]
+)
 
     return render_template(
 
-        "result_ai.html",
+    "result.html",
 
-        ai_response=ai_response,
+    user=user,
 
-        user_question=user_question,
+    risk_level=risk_level,
 
-        result=result_context
+    probability=risk_probability,
 
-    )
+    message=result_message,
+
+    data=data,
+
+    risk_factors=risk_factors,
+
+    ai_response=ai_response,
+
+    ai_question=user_question
+
+)
 
 
 # ==================================================
@@ -1195,4 +1604,3 @@ if __name__ == "__main__":
     app.run(
         debug=True
     )
-    

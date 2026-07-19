@@ -66,11 +66,49 @@
     <div class="dashboard-nav-links">
 
 
-        <span class="welcome-user">
+        <a href="{{ url_for('profile') }}"
+   class="dashboard-profile-link">
 
-            Hi, {{ user.name }}
+    <div class="dashboard-profile-avatar">
 
+        {% if user.profile_image %}
+
+            <img
+                src="{{ url_for(
+                    'static',
+                    filename='uploads/profile/' + user.profile_image
+                ) }}"
+                alt="Profile"
+            >
+
+        {% else %}
+
+            <div class="nav-default-avatar">
+
+                <div class="nav-avatar-head"></div>
+
+                <div class="nav-avatar-body"></div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <div class="dashboard-profile-info">
+
+        <span>
+            My Profile
         </span>
+
+        <strong>
+            {{ user.name }}
+        </strong>
+
+    </div>
+
+</a>
 
         <a href="{{ url_for('ai_assistant') }}"
        class="ai-assistant-link">

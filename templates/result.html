@@ -47,21 +47,69 @@
     <a href="{{ url_for('home') }}"
        class="logo">
 
-        <span class="logo-icon">
-            +
-        </span>
+        <span class="logo-icon">+</span>
 
         HealthTrack
 
     </a>
 
 
-    <a href="{{ url_for('assessment') }}"
-       class="new-assessment">
+    <div class="result-nav-right">
 
-        New Assessment
+        <a href="{{ url_for('assessment') }}"
+           class="new-assessment">
 
-    </a>
+            New Assessment
+
+        </a>
+
+
+        <a href="{{ url_for('profile') }}"
+           class="result-profile-link">
+
+
+            <div class="result-profile-avatar">
+
+                {% if user.profile_image %}
+
+                    <img
+                        src="{{ url_for(
+                            'static',
+                            filename='uploads/profile/' + user.profile_image
+                        ) }}"
+                        alt="Profile"
+                    >
+
+                {% else %}
+
+                    <div class="result-default-avatar">
+
+                        <div class="result-avatar-head"></div>
+
+                        <div class="result-avatar-body"></div>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="result-profile-info">
+
+                <span>
+                    My Profile
+                </span>
+
+                <strong>
+                    {{ user.name }}
+                </strong>
+
+            </div>
+
+        </a>
+
+    </div>
 
 </nav>
 

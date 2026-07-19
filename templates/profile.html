@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | HealthTrack</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/profile.css') }}">
+
+</head>
+
+
+<body>
+
+
+<!-- NAVBAR -->
+
+<nav class="profile-navbar">
+
+    <a href="{{ url_for('home') }}"
+       class="profile-logo">
+
+        <span>+</span>
+        HealthTrack
+
+    </a>
+
+
+    <div class="nav-actions">
+
+        <a href="{{ url_for('dashboard') }}">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('assessment') }}">
+            Assessment
+        </a>
+
+    </div>
+
+</nav>
+
+
+
+<!-- PROFILE PAGE -->
+
+<main class="profile-page">
+
+
+    <div class="profile-heading">
+
+        <span>MY PROFILE</span>
+
+        <h1>Manage your profile.</h1>
+
+        <p>
+            Update your personal information and manage
+            how your profile appears across HealthTrack.
+        </p>
+
+    </div>
+
+
+
+    <div class="profile-layout">
+
+
+        <!-- PROFILE PREVIEW -->
+
+        <div class="profile-card">
+
+
+            <div class="avatar-container">
+
+                {% if user.profile_image %}
+
+                    <img
+                        src="{{ url_for('static',
+                        filename='uploads/profile/' + user.profile_image) }}"
+                        alt="Profile Photo"
+                        class="profile-avatar"
+                    >
+
+                {% else %}
+
+                    <div class="default-avatar">
+
+                        <div class="avatar-head"></div>
+
+                        <div class="avatar-body"></div>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <h2>
+                {{ user.name }}
+            </h2>
+
+
+            <p>
+                {{ user.email }}
+            </p>
+
+
+            {% if user.phone %}
+
+            <span class="phone-display">
+                {{ user.phone }}
+            </span>
+
+            {% else %}
+
+            <span class="phone-display muted">
+                No phone number added
+            </span>
+
+            {% endif %}
+
+
+            <div class="profile-status">
+
+                <span></span>
+
+                HealthTrack Member
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- EDIT PROFILE -->
+
+        <div class="edit-profile-card">
+
+
+            <div class="edit-heading">
+
+                <span>PERSONAL INFORMATION</span>
+
+                <h2>Edit Profile</h2>
+
+                <p>
+                    Keep your basic account information
+                    up to date.
+                </p>
+
+            </div>
+
+
+
+            <form
+                action="{{ url_for('profile') }}"
+                method="POST"
+            >
+
+
+                <div class="form-group">
+
+                    <label>
+                        Full Name
+                    </label>
+
+                    <input
+                        type="text"
+                        name="name"
+                        value="{{ user.name }}"
+                        required
+                    >
+
+                </div>
+
+
+
+                <div class="form-group">
+
+                    <label>
+                        Email Address
+                    </label>
+
+                    <input
+                        type="email"
+                        value="{{ user.email }}"
+                        disabled
+                    >
+
+                    <small>
+                        Your email is linked to your
+                        HealthTrack account.
+                    </small>
+
+                </div>
+
+
+
+                <div class="form-group">
+
+                    <label>
+                        Phone Number
+                        <span>(Optional)</span>
+                    </label>
+
+                    <input
+                        type="tel"
+                        name="phone"
+                        value="{{ user.phone or '' }}"
+                        placeholder="Enter your phone number"
+                    >
+
+                </div>
+
+
+
+                <div class="photo-section">
+
+                    <div>
+
+                        <label>
+                            Profile Photo
+                        </label>
+
+                        <p>
+                            Photo upload will be available
+                            in the next step.
+                        </p>
+
+                    </div>
+
+
+                    <button
+                        type="button"
+                        class="photo-button"
+                        disabled
+                    >
+                        Change Photo
+                    </button>
+
+                </div>
+
+
+
+                <button
+                    type="submit"
+                    class="save-profile-btn"
+                >
+
+                    Save Changes
+
+                </button>
+
+
+            </form>
+
+
+        </div>
+
+
+    </div>
+
+
+</main>
+
+
+</body>
+
+</html>

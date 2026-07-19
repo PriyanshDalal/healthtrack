@@ -32,14 +32,72 @@
 
 <nav class="assessment-nav">
 
-    <a href="{{ url_for('home') }}" class="logo">
+    <a href="{{ url_for('home') }}"
+       class="logo">
+
         <span class="logo-icon">+</span>
         HealthTrack
+
     </a>
 
-    <a href="{{ url_for('dashboard') }}" class="back-home">
-        ← My Dashboard
-    </a>
+
+    <div class="assessment-nav-right">
+
+        <a href="{{ url_for('dashboard') }}"
+           class="back-home">
+
+            ← My Dashboard
+
+        </a>
+
+
+        <a href="{{ url_for('profile') }}"
+           class="assessment-profile-link">
+
+
+            <div class="assessment-profile-avatar">
+
+                {% if user.profile_image %}
+
+                    <img
+                        src="{{ url_for(
+                            'static',
+                            filename='uploads/profile/' + user.profile_image
+                        ) }}"
+                        alt="Profile"
+                    >
+
+                {% else %}
+
+                    <div class="assessment-default-avatar">
+
+                        <div class="assessment-avatar-head"></div>
+
+                        <div class="assessment-avatar-body"></div>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="assessment-profile-info">
+
+                <span>
+                    My Profile
+                </span>
+
+                <strong>
+                    {{ user.name }}
+                </strong>
+
+            </div>
+
+
+        </a>
+
+    </div>
 
 </nav>
 
