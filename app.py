@@ -26,12 +26,22 @@ from werkzeug.utils import secure_filename
 import joblib
 import pandas as pd
 
+import cloudinary
+import cloudinary.uploader
+
 
 # ==================================================
 # ENVIRONMENT VARIABLES
 # ==================================================
 
 load_dotenv(override=True)
+
+cloudinary.config(
+    cloud_name=os.getenv("CLOUDINARY_CLOUD_NAME"),
+    api_key=os.getenv("CLOUDINARY_API_KEY"),
+    api_secret=os.getenv("CLOUDINARY_API_SECRET"),
+    secure=True
+)
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
@@ -63,12 +73,6 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 # PROFILE IMAGE UPLOAD CONFIGURATION
 # ==================================================
 
-app.config["UPLOAD_FOLDER"] = os.path.join(
-    "static",
-    "uploads",
-    "profile"
-)
-
 # Maximum upload size = 5 MB
 app.config["MAX_CONTENT_LENGTH"] = (
     5 * 1024 * 1024
@@ -80,12 +84,6 @@ ALLOWED_EXTENSIONS = {
     "jpeg",
     "webp"
 }
-
-# Automatically create upload folder if missing
-os.makedirs(
-    app.config["UPLOAD_FOLDER"],
-    exist_ok=True
-)
 
 
 # ==================================================
@@ -378,7 +376,6 @@ def logout():
 )
 def profile():
 
-    # Login required
     if "user_id" not in session:
 
         flash(
@@ -389,7 +386,6 @@ def profile():
             url_for("login")
         )
 
-    # Get current logged-in user
     user = db.session.get(
         User,
         session["user_id"]
@@ -403,11 +399,6 @@ def profile():
             url_for("login")
         )
 
-
-    # ==================================================
-    # UPDATE PROFILE
-    # ==================================================
-
     if request.method == "POST":
 
         name = request.form.get(
@@ -420,8 +411,6 @@ def profile():
             ""
         ).strip()
 
-
-        # Name validation
         if not name:
 
             flash(
@@ -432,8 +421,6 @@ def profile():
                 url_for("profile")
             )
 
-
-        # Update basic information
         user.name = name
 
         user.phone = (
@@ -441,7 +428,6 @@ def profile():
             if phone
             else None
         )
-
 
         # ==================================================
         # REMOVE CURRENT PROFILE PHOTO
@@ -453,21 +439,22 @@ def profile():
 
             if user.profile_image:
 
-                old_photo_path = os.path.join(
-                    app.config["UPLOAD_FOLDER"],
-                    user.profile_image
-                )
+                try:
 
-                if os.path.exists(
-                    old_photo_path
-                ):
+                    cloudinary.uploader.destroy(
+                        f"healthtrack/profile/user_{user.id}",
+                        resource_type="image",
+                        invalidate=True
+                    )
 
-                    os.remove(
-                        old_photo_path
+                except Exception as error:
+
+                    print(
+                        "Cloudinary Delete Error:",
+                        error
                     )
 
             user.profile_image = None
-
 
         # ==================================================
         # UPLOAD / CHANGE PROFILE PHOTO
@@ -476,7 +463,6 @@ def profile():
         profile_photo = request.files.get(
             "profile_photo"
         )
-
 
         if (
             profile_photo
@@ -495,8 +481,6 @@ def profile():
                 else ""
             )
 
-
-            # Check allowed file extension
             if extension not in ALLOWED_EXTENSIONS:
 
                 flash(
@@ -507,54 +491,42 @@ def profile():
                     url_for("profile")
                 )
 
+            try:
 
-            # Unique filename for current user
-            filename = (
-                f"user_{user.id}_profile."
-                f"{extension}"
-            )
-
-
-            # Delete previous photo if user has one
-            if user.profile_image:
-
-                old_photo_path = os.path.join(
-                    app.config["UPLOAD_FOLDER"],
-                    user.profile_image
+                upload_result = cloudinary.uploader.upload(
+                    profile_photo,
+                    folder="healthtrack/profile",
+                    public_id=f"user_{user.id}",
+                    overwrite=True,
+                    resource_type="image",
+                    invalidate=True
                 )
 
-                if os.path.exists(
-                    old_photo_path
-                ):
+                user.profile_image = upload_result[
+                    "secure_url"
+                ]
 
-                    os.remove(
-                        old_photo_path
-                    )
+            except Exception as error:
 
+                print(
+                    "Cloudinary Upload Error:",
+                    error
+                )
 
-            # Save new photo
-            photo_path = os.path.join(
-                app.config["UPLOAD_FOLDER"],
-                filename
-            )
+                flash(
+                    "Unable to upload profile photo. "
+                    "Please try again."
+                )
 
-            profile_photo.save(
-                photo_path
-            )
+                return redirect(
+                    url_for("profile")
+                )
 
-            # Save filename in database
-            user.profile_image = filename
-
-
-        # Save all profile changes
         db.session.commit()
 
-
-        # Update session name
         session[
             "user_name"
         ] = user.name
-
 
         flash(
             "Profile updated successfully."
@@ -563,11 +535,6 @@ def profile():
         return redirect(
             url_for("profile")
         )
-
-
-    # ==================================================
-    # SHOW PROFILE PAGE
-    # ==================================================
 
     return render_template(
         "profile.html",
